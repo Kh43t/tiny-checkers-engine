@@ -1,133 +1,151 @@
 import json,os,urllib.request as u
-U=os.environ.get("MAKEFUN_ENV_URL") or exit("no env")
-F=lambda i:(i%4)*2+(i//4)%2
-def sq(r,f):return r*4+(f-r%2)//2
-def q(a,b):return sq(a,b) if 0<=a<8 and 0<=b<8 and not (a+b)%2 else -1
-ST=[];JM=[];MD=[]
-for i in range(32):
- r=i//4;f=F(i);s=[];j=[];m=[]
- for dr,df in ((-1,-1),(-1,1),(1,-1),(1,1)):
-  s.append(q(r+dr,f+df));j.append(q(r+2*dr,f+2*df));m.append(s[-1])
- ST.append(tuple(s));JM.append(tuple(j));MD.append(tuple(m))
-PSB=[5*(i//4)+2*(2<=F(i)<=5) for i in range(32)]
-PSW=PSB[::-1]
-KPS=[3*(2<=i//4<=5 and 2<=F(i)<=5) for i in range(32)]
-CR=lambda v,t:v%2 and (t>=28 if v==1 else t<=3)
-INF=10**7;TT={};HIS=[[0]*32 for _ in range(32)];KIL=[[None,None] for _ in range(128)]
-NOD=0
-class AB(Exception):pass
-def ev(b,side):
- e=n=0
- for s,v in enumerate(b):
-  if v==1:e+=100+PSB[s];n+=1
-  elif v==2:e+=175+KPS[s];n+=1
-  elif v==3:e-=100+PSW[s];n+=1
-  elif v==4:e-=175+KPS[s];n+=1
- e+=e*(24-n)//48
- return e if side==0 else -e
-def _cap(b,s,v,ds,foe,path,taken,vict,out):
- f=False
- for k in ds:
-  t=JM[s][k]
-  if t<0:continue
-  m=MD[s][k]
-  if b[t] or not b[m] or b[m]//3!=foe:continue
-  f=True;w=b[m];b[s]=0;b[m]=0;b[t]=v
-  if CR(v,t):out.append((path+(t,),taken+(m,),vict+(w,),1))
-  else:_cap(b,t,v,ds,foe,path+(t,),taken+(m,),vict+(w,),out)
-  b[t]=0;b[m]=w;b[s]=v
- if not f and taken:out.append((path,taken,vict,0))
-def gen(b,side):
- caps=[];qui=[]
- ds=(2,3) if not side else (0,1)
- for s in range(32):
-  v=b[s]
-  if not v or v//3!=side:continue
-  d=ds if v%2 else (0,1,2,3)
-  _cap(b,s,v,d,1-side,(s,),(),(),caps)
-  for k in d:
-   t=ST[s][k]
-   if t>=0 and not b[t]:qui.append(((s,t),(),(),CR(v,t)))
- return caps if caps else qui
-def do(b,mv):
- p=b[mv[0][0]];b[mv[0][0]]=0
- for t in mv[1]:b[t]=0
- q=2 if p==1 and mv[3] else 4 if p==3 and mv[3] else p
- b[mv[0][-1]]=q;return p
-def un(b,mv,p):
- b[mv[0][-1]]=0
- for t,w in zip(mv[1],mv[2]):b[t]=w
- b[mv[0][0]]=p
-def order(ms,tt,pl):
- ms.sort(key=lambda mv:(mv==tt)*10**6+((10000+sum(175 if w%2==0 else 100 for w in mv[2])) if mv[1] else HIS[mv[0][0]][mv[0][-1]]+(4000 if mv in KIL[pl] else 0)),reverse=True)
-def sr(b,side,dep,al,be,nc,pl):
- global NOD
- NOD+=1
- if NOD>BUD:raise AB
- if nc>=40:return 0
- key=(bytes(b),side,nc);e=TT.get(key);tt=None
- if e and e[0]>=dep:
-  tt=e[3]
-  if e[2]==0:return e[1]
-  if e[2]==1:al=max(al,e[1])
-  else:be=min(be,e[1])
-  if al>=be:return e[1]
- ms=gen(b,side)
- if not ms:return -90000+pl
- if dep<=0 and not ms[0][1]:return ev(b,side)
- order(ms,tt,pl)
- a0=al;bv=-INF;best=None
- for mv in ms:
-  p=do(b,mv)
-  v=-sr(b,1-side,dep-1,-be,-al,0 if mv[1] else nc+1,pl+1)
-  un(b,mv,p)
-  if v>bv:bv=v;best=mv
+N=[chr(97+(i%4)*2+(i//4)%2)+str(i//4+1)for i in range(32)]
+def t(s,k):
+ r,f=s//4,(s%4)*2+(s//4)%2
+ r+=1-2*(k>1);f+=2*(k%2)-1
+ return r*4+f//2 if 0<=r<8 and 0<=f<8 and(r+f)%2==0 else -1
+S=[[t(s,k)for k in range(4)]for s in range(32)]
+A=((0,1),(2,3),(0,1,2,3))
+P=[int(c,36)-1 for c in"09591110266358847bb8cffbghhh1110"]
+G=[int(c,36)-6 for c in"06936c936cf9cif99fic9fc639c63960"]
+C=(0xF0000000,0xF)
+B=W=K=0
+H=[0]*2048
+D=L=0;I=1e6
+class E(Exception):pass
+def jp(s,a,k,d,o,v,w,r,m,c):
+ j=False
+ for x in d:
+  y=S[s][x]
+  if y<0 or not v>>y&1:continue
+  t=S[y][x]
+  if t<0 or o>>t&1:continue
+  j=True;z=w|1<<y
+  if not k and r>>t&1:m.append(a|t<<5|1<<10);c.append(z)
+  else:jp(t,a,k,d,o^1<<y,v^1<<y,z,r,m,c)
+ if not j and w:m.append(a|s<<5);c.append(w)
+def gen(s):
+ u=(B,W)[s];v=(W,B)[s];o=B|W;r=C[s];m=[];c=[];j=[]
+ x=u
+ while x:
+  l=x&-x;a=l.bit_length()-1;x^=l;k=K>>a&1;d=A[2 if k else s]
+  jp(a,a,k,d,o^l,v,0,r,m,c)
+  if not m:
+   for q in d:
+    t=S[a][q]
+    if t>=0 and not o>>t&1:j.append(a|t<<5|(1<<10 if not k and r>>t&1 else 0))
+ return (m,c) if m else (j,[0]*len(j))
+def ev(s):
+ m=p=n=0
+ for x,g in((B,1),(W,-1)):
+  while x:
+   l=x&-x;a=l.bit_length()-1;x^=l;n+=1
+   if K>>a&1:m+=g*130;p+=g*(G[a]if g>0 else G[31-a])
+   else:m+=g*100;p+=g*(P[a]if g>0 else P[31-a])
+ z=m+p+m*(24-n)//96
+ return z if s==0 else -z
+def mk(m,c,s):
+ global B,W,K
+ f=m&31;t=m>>5&31;r=m>>10&1;w=K>>f&1;k=c&K
+ a=1<<f;b=1<<t
+ if s==0:B^=a|b;W&=~c
+ else:W^=a|b;B&=~c
+ K&=~c
+ if w:K^=a|b
+ elif r:K^=b
+ return w|k<<1
+def um(m,c,s,q):
+ global B,W,K
+ f=m&31;t=m>>5&31;r=m>>10&1;w=q&1;k=q>>1
+ a=1<<f;b=1<<t
+ if s==0:B^=a|b;W^=c
+ else:W^=a|b;B^=c
+ K^=k
+ if w:K^=a|b
+ elif r:K^=b
+def sr(d,al,be,s,n):
+ global D
+ D+=1
+ if D>L:raise E
+ if n>=40:return 0
+ m,c=gen(s)
+ if not m:return -9e4
+ if d<=0 and not c[0]:return ev(s)
+ best=-I
+ o=sorted(range(len(m)),key=lambda i:-(60000+1000*c[i].bit_count() if c[i] else 40000 if m[i]>>10&1 else H[s*1024+(m[i]&1023)]))
+ for j,i in enumerate(o):
+  x=m[i];y=c[i];q=mk(x,y,s);h=0 if y else n+1
+  if j==0:v=-sr(d-1,-be,-al,1-s,h)
+  else:
+   r=d-1
+   if d>=3 and j>=3 and not y and not x>>10&1:r=d-2
+   v=-sr(r,-al-1,-al,1-s,h)
+   if v>al:
+    if r<d-1:v=-sr(d-1,-al-1,-al,1-s,h)
+    if v>al and v<be:v=-sr(d-1,-be,-al,1-s,h)
+  um(x,y,s,q)
+  if v>best:best=v
   if v>al:al=v
   if al>=be:
-   if not mv[1]:
-    KIL[pl][1]=KIL[pl][0];KIL[pl][0]=mv;HIS[mv[0][0]][mv[0][-1]]+=dep*dep
+   if not y:H[s*1024+(x&1023)]+=d*d
    break
- TT[key]=(dep,bv,2 if bv<=a0 else 0 if bv<be else 1,best)
- if len(TT)>99999:TT.clear()
- return bv
-def choose(b,side,nc,legal,pl):
- if len(legal)<=1:return legal[0]
- global NOD,BUD
- BUD=12000 if pl<60 else 8000 if pl<120 else 5000
- ms=gen(b,side)
- if not ms:return legal[0]
- best=ms[0]
- for dep in range(1,13):
-  NOD=0
+ return best
+def ch(s,n,l,p):
+ if len(l)<=1:return l[0]
+ global D,L,B,W,K
+ L=15000-4000*(p>=40)-4000*(p>=100)
+ m,c=gen(s)
+ b0,w0,k0=B,W,K
+ o=[[0,x,y]for x,y in zip(m,c)];best=(o[0][1],o[0][2]);D=0
+ for d in range(1,25):
   try:
-   al=-INF;bb=None
-   order(ms,None,0)
-   if best in ms:ms.remove(best);ms.insert(0,best)
-   for mv in ms:
-    p=do(b,mv)
-    v=-sr(b,1-side,dep-1,-INF,-al,0 if mv[1] else nc+1,1)
-    un(b,mv,p)
-    if v>al:al=v;bb=mv
-   best=bb
-  except AB:break
- return "".join(chr(97+F(s))+str(s//4+1) for s in best[0])
-def post(p,d):
- r=u.Request(U+p,data=json.dumps(d).encode(),headers={"content-type":"application/json"})
+   al=-I
+   for i in range(len(o)):
+    x,y=o[i][1],o[i][2];q=mk(x,y,s)
+    v=-sr(d-1,-I,-al,1-s,0 if y else n+1)
+    um(x,y,s,q);o[i][0]=-v
+    if v>al:al=v;best=(x,y)
+   o.sort()
+  except E:break
+ B,W,K=b0,w0,k0
+ return ps(best[0],best[1],s)
+def ps(m,c,s):
+ f=m&31;t=m>>5&31
+ if not c:return N[f]+N[t]
+ o=(B|W)&~(1<<f);k=K>>f&1;d=A[2 if k else s];r=C[s]
+ def g(a,w,p):
+  if a==t and w==c:return p
+  if w==c or(not k and a!=f and r>>a&1):return None
+  for e in d:
+   y=S[a][e]
+   if y<0 or not c>>y&1 or w>>y&1:continue
+   x=S[y][e]
+   if x<0 or(o>>x&1 and not w>>x&1):continue
+   z=g(x,w|1<<y,p+(x,))
+   if z:return z
+ return "".join(N[a]for a in g(f,0,(f,)))
+def po(p,d):
+ r=u.Request(V+p,json.dumps(d).encode(),{"content-type":"application/json"})
  try:
-  with u.urlopen(r) as x:return json.load(x)
- except Exception as e:return {"_e":str(e)}
-while True:
- g=post("/game",{})
- if g.get("status")=="done":break
- while g.get("status")=="your_move":
-  fld=g["position"].split();b=bytearray(32)
-  for i,ch in enumerate(fld[0]):b[i]=".bBwW".index(ch)
-  side=0 if fld[1]=="b" else 1;nc=int(fld[2]);legal=g["legal_moves"]
-  if not legal:break
-  try:mv=choose(b,side,nc,legal,g["plies"])
-  except Exception:mv=legal[0]
-  h=post("/move",{"game":g["game"],"move":mv})
-  if "_e" in h:
-   h=post("/move",{"game":g["game"],"move":legal[0]})
+  with u.urlopen(r)as x:return json.load(x)
+ except Exception:return{"_e":1}
+def mn():
+ global V,B,W,K
+ V=os.environ["MAKEFUN_ENV_URL"]
+ while 1:
+  g=po("/game",{})
+  if g.get("status")=="done":break
+  while g.get("status")=="your_move":
+   a,b,e=g["position"].split();s=b=="w";n=int(e);l=g["legal_moves"]
+   B=W=K=0
+   for i,a in enumerate(a):
+    v=".bBwW".index(a)
+    if v:B|=1<<i if v<3 else 0;W|=1<<i if v>2 else 0;K|=1<<i if v%2==0 else 0
+   if not l:break
+   try:v=ch(s,n,l,g["plies"])
+   except Exception:v=l[0]
+   h=po("/move",{"game":g["game"],"move":v})
+   if "_e" in h:h=po("/move",{"game":g["game"],"move":l[0]})
    if "_e" in h:break
-  g=h
+   g=h
+if __name__=="__main__":mn()
