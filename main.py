@@ -123,6 +123,7 @@ while True:
   fld=g["position"].split();b=bytearray(32)
   for i,ch in enumerate(fld[0]):b[i]=".bBwW".index(ch)
   side=0 if fld[1]=="b" else 1;nc=int(fld[2]);legal=g["legal_moves"]
+  if not legal:break
   try:mv=choose(b,side,nc,legal,g["plies"])
   except Exception:mv=legal[0]
   h=post("/move",{"game":g["game"],"move":mv})
